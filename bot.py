@@ -174,16 +174,12 @@ def handle_ticker(message):
     if not raw.isalnum() or len(raw) > 10:
         bot.send_message(message.chat.id, "Напиши короткий тикер монеты, например: <code>BTC</code> или <code>SOL</code>", parse_mode="HTML")
         return
-    wait = bot.send_message(message.chat.id, f"🩻 Сканирую фьючерсный стакан OKX для <b>{raw}/USDT</b>...", parse_mode="HTML")
+    wait = bot.send_message(message.chat.id, f"🩻 Сканирую стакан OKX для <b>{raw}/USDT</b>...", parse_mode="HTML")
     try:
         photo, text, kb = build_orderbook_xray(raw)
         bot.delete_message(message.chat.id, wait.message_id)
         bot.send_photo(message.chat.id, photo, caption=text, parse_mode="HTML", reply_markup=kb)
-        except Exception as e:
-        bot.edit_message_text(
-            f"❌ Ошибка по <b>{raw}/USDT</b>:\n<code>{e}</code>",
-            message.chat.id, wait.message_id, parse_mode="HTML"
-        )
-
+    except Exception as e:
+        bot.edit_message_text(f"❌ Ошибка по <b>{raw}/USDT</b>:\n<code>{e}</code>", message.chat.id, wait.message_id, parse_mode="HTML")
 
 bot.infinity_polling(timeout=15, long_polling_timeout=15)

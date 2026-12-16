@@ -27,7 +27,8 @@ threading.Thread(
 # 2. НАСТРОЙКИ TELEGRAM И ФЬЮЧЕРСОВ OKX
 TG_TOKEN = os.environ['TG_TOKEN'].strip()
 bot = telebot.TeleBot(TG_TOKEN)
-exchange = ccxt.okx({'options': {'defaultType': 'swap'}})
+exchange = ccxt.okx()
+
 
 def fmt_price(p):
     p = float(p)
@@ -48,7 +49,7 @@ def fmt_usd(val):
     return f"${val:.0f}"
 # 3. ЯДРО РЕНТГЕНА СТАКАНА И ЛЕНТЫ СДЕЛОК
 def build_orderbook_xray(raw_ticker):
-    symbol = f"{raw_ticker}/USDT:USDT"
+    symbol = f"{raw_ticker}/USDT"
     ob = exchange.fetch_order_book(symbol, limit=200)
     ticker = exchange.fetch_ticker(symbol)
     curr_price = float(ticker['last'])
@@ -178,10 +179,11 @@ def handle_ticker(message):
         photo, text, kb = build_orderbook_xray(raw)
         bot.delete_message(message.chat.id, wait.message_id)
         bot.send_photo(message.chat.id, photo, caption=text, parse_mode="HTML", reply_markup=kb)
-    except Exception:
+        except Exception as e:
         bot.edit_message_text(
-            f"❌ Не нашел фьючерс <b>{raw}/USDT</b> на OKX. Попробуй популярную монету (например, <code>BTC</code>, <code>ETH</code>, <code>SOL</code>).",
+            f"❌ Ошибка по <b>{raw}/USDT</b>:\n<code>{e}</code>",
             message.chat.id, wait.message_id, parse_mode="HTML"
         )
+
 
 bot.infinity_polling(timeout=15, long_polling_timeout=15)
